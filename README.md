@@ -37,6 +37,8 @@ Pick a **region** from the preset list, or enter a **Custom ISO** (two letters).
 Spotify, Disney+ and Vimeo take the ISO directly. Amazon (`i18n-prefs`/`glow-locale`) is
 hardcoded to `en_US` and BBC (`editionid`) to `uk`, whatever region you pick.
 
+The dropdown shows **United States** first, but no region is selected until the dropdown fires a change event (checked against the code 2026-12-07): Dry run and Apply say "Pick a region first." until you choose an option. To use US, pick another region and then US again.
+
 ## Method
 
 | Step | Source |
@@ -54,7 +56,7 @@ hardcoded to `en_US` and BBC (`editionid`) to `uk`, whatever region you pick.
 There is no build and no dependency. The script runs in a userscript manager.
 
 - Syntax check: `node --check region-select.user.js` (prints nothing on success).
-- Manual test: open a `KNOWN` host such as `netflix.com`, press **Alt+G**, run **Dry run**, then **Apply** and check the cookie after the reload. Reset cannot be tested after a reloading Apply (snapshot lost); test it on `bbc.co.uk`, whose entry does not reload.
+- Manual test: open a `KNOWN` host such as `netflix.com`, press **Alt+G**, pick a region, run **Dry run**, then **Apply** and check the cookie after the reload. Reset cannot be tested after a reloading Apply (snapshot lost); test it on `bbc.co.uk`, whose entry does not reload.
 
 ## Configuration
 

@@ -30,4 +30,4 @@ Healthy output: `SAME` (verified 2026-12-07).
 
 ## Manual test
 
-See AGENTS.md "Test": open `netflix.com`, Alt+G, Dry run shows `nv_geo` with verify and reload tags and the proxy note, Apply sets the cookie and reloads.
+See AGENTS.md "Test": open `netflix.com`, Alt+G, pick a region (change the dropdown; the default display is not a selection), Dry run shows `nv_geo` with verify and reload tags and the proxy note, Apply sets the cookie and reloads.
