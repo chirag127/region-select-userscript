@@ -46,6 +46,31 @@ uses its locale cookies (`i18n-prefs`/`glow-locale`); most others take the ISO d
 
 `@grant none` - everything runs with the page's own origin.
 
+## Run and test
+
+There is no build and no dependency. The script runs in a userscript manager.
+
+- Syntax check: `node --check region-select.user.js` (prints nothing on success).
+- Manual test: open a `KNOWN` host such as `netflix.com`, press **Alt+G**, run **Dry run**, then **Apply** and **Reset**.
+
+## Configuration
+
+Edit the constants at the top of `region-select.user.js`, then bump `@version`:
+
+- `REGIONS`: preset ISO codes in the dropdown.
+- `KNOWN`: per-host cookie table.
+- `IPLOCK`: hosts that need a proxy.
+- `GATE_SIGNALS` and `STALE_STORAGE_RE`: page-text and storage-key patterns.
+
+## Project layout
+
+| Path | Purpose |
+|------|---------|
+| `region-select.user.js` | The userscript (install target). |
+| `region-select-userscript.user.js` | Byte-identical copy under the old name. |
+| `AGENTS.md` | Agent rules. |
+| `okf/` | Knowledge bundle. |
+
 ## Limitations
 
 - **IP-locked services won't unlock with a cookie.** Netflix, Disney+ and most CDNs gate on
