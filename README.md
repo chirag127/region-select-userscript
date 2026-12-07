@@ -23,25 +23,28 @@ First read the shared **[userscript install guide](https://github.com/chirag127/
 ## Use
 
 Open a site that has a region cookie. A 🌍 chip appears on hosts with a known override
-(press **Alt+G** anywhere to open the panel and dry-run / add a per-site entry).
+(press **Alt+G** anywhere to open the panel; **Escape** closes it while it is open). On a host
+with no `KNOWN` entry, Dry run and Apply only tell you to add the host to `KNOWN` in the script;
+the panel has no UI to add per-site entries.
 
 | Button | What it does |
 |--------|--------------|
 | **Dry run** | Shows the exact cookies that would be set (`name=value`, the previous value, and `verify`/`reload` tags) and any "you need a proxy" note. **No page change.** |
-| **Apply** | Writes the chosen region into each cookie (across host + `.host`), clears stale region keys in site storage, snapshots the old values, and reloads if a cookie needs it. |
-| **Reset** | Restores the snapshotted values (or deletes the cookie if it wasn't there before) and reloads. |
+| **Apply** | Snapshots the old values (in memory), writes each cookie on `location.hostname` and on the last two labels of the host (e.g. `netflix.com`; on `bbc.co.uk` that is `co.uk`, a public suffix the browser rejects), removes `localStorage`/`sessionStorage` keys matching `STALE_STORAGE_RE`, and reloads after 1 s if a cookie has `reloadAfter`. |
+| **Reset** | Restores the snapshotted values (or deletes the cookie if it wasn't there before) and reloads. Works only in the same page session as Apply: the snapshot is in memory, so after Apply's reload Reset reports "Nothing to reset yet." Delete only clears `location.hostname` and `.`+`location.hostname`, so a cookie Apply wrote on the parent domain (e.g. `netflix.com` from `www.netflix.com`) survives. |
 
-Pick a **region** from the preset list, or enter a **Custom ISO** (two letters). `Amazon`
-uses its locale cookies (`i18n-prefs`/`glow-locale`); most others take the ISO directly.
+Pick a **region** from the preset list, or enter a **Custom ISO** (two letters). Netflix,
+Spotify, Disney+ and Vimeo take the ISO directly. Amazon (`i18n-prefs`/`glow-locale`) is
+hardcoded to `en_US` and BBC (`editionid`) to `uk`, whatever region you pick.
 
 ## Method
 
 | Step | Source |
 |------|--------|
 | Classify | client-trust (cookie) vs IP-lock (source IP); the tool only does client-trust and says so for IP-lock |
-| Cookie table | `KNOWN[host]` → `{ name, value(iso), reloadAfter, verify }` + optional `proxyHint`; subdomains fall back to the parent host |
-| Apply | snapshot previous values → set cookies on `host` + `.host` → clear stale `localStorage`/`sessionStorage` region keys → reload if `reloadAfter` |
-| Reset | restore the snapshot (delete if it was empty) → reload |
+| Cookie table | `KNOWN[host]` → `{ name, value(iso), reloadAfter, verify }` + optional `proxyHint`; subdomains fall back to the parent host; the `IPLOCK` lookup is exact-match only, so e.g. `player.vimeo.com` gets no proxy note (vimeo has no `proxyHint`) |
+| Apply | snapshot previous values (memory only) → set cookies on `location.hostname` + last two host labels → remove `localStorage`/`sessionStorage` keys matching `STALE_STORAGE_RE` → reload after 1 s if `reloadAfter` |
+| Reset | restore the snapshot (delete on `hostname` and `.hostname` only if it was empty) → reload; no snapshot survives a reload |
 | Gate detect | `GATE_SIGNALS` regex over the page text → "gate signal detected" hint |
 
 `@grant none` - everything runs with the page's own origin.
@@ -51,7 +54,7 @@ uses its locale cookies (`i18n-prefs`/`glow-locale`); most others take the ISO d
 There is no build and no dependency. The script runs in a userscript manager.
 
 - Syntax check: `node --check region-select.user.js` (prints nothing on success).
-- Manual test: open a `KNOWN` host such as `netflix.com`, press **Alt+G**, run **Dry run**, then **Apply** and **Reset**.
+- Manual test: open a `KNOWN` host such as `netflix.com`, press **Alt+G**, run **Dry run**, then **Apply** and check the cookie after the reload. Reset cannot be tested after a reloading Apply (snapshot lost); test it on `bbc.co.uk`, whose entry does not reload.
 
 ## Configuration
 
@@ -60,7 +63,7 @@ Edit the constants at the top of `region-select.user.js`, then bump `@version`:
 - `REGIONS`: preset ISO codes in the dropdown.
 - `KNOWN`: per-host cookie table.
 - `IPLOCK`: hosts that need a proxy.
-- `GATE_SIGNALS` and `STALE_STORAGE_RE`: page-text and storage-key patterns.
+- `GATE_SIGNALS` and `STALE_STORAGE_RE`: page-text and storage-key patterns. `STALE_STORAGE_RE` is over-broad: `regi` also matches unrelated keys such as `register`, `registration` or `registeredUser`, and Apply removes them.
 
 ## Project layout
 
@@ -81,7 +84,7 @@ Edit the constants at the top of `region-select.user.js`, then bump `@version`:
 - Some services re-derive the region server-side after a short while, or on login; the
   cookie only steers the catalog until then.
 - The broad `@match *://*/*` is intentional; the chip only appears on known hosts, and the
-  panel is `Alt+G` on any host for dry-run / custom entries.
+  panel opens with `Alt+G` on any host, but without a `KNOWN` entry it can only report that none exists.
 
 ## Risk
 
