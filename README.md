@@ -72,7 +72,6 @@ Edit the constants at the top of `region-select.user.js`, then bump `@version`:
 | Path | Purpose |
 |------|---------|
 | `region-select.user.js` | The userscript (install target). |
-| `region-select-userscript.user.js` | Byte-identical copy under the old name. |
 | `AGENTS.md` | Agent rules. |
 | `okf/` | Knowledge bundle. |
 

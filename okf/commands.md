@@ -20,13 +20,12 @@ Healthy output:
 OK
 ```
 
-## Copies match
+## Single install file
 
-```sh
-cmp region-select.user.js region-select-userscript.user.js && echo SAME
-```
-
-Healthy output: `SAME` (verified 2026-12-07).
+`region-select.user.js` is the only script file. The old byte-identical copy
+`region-select-userscript.user.js` was removed on 2026-12-10. Its `@updateURL`
+and `@downloadURL` already pointed at `region-select.user.js`, so installed
+copies keep updating.
 
 ## Manual test
 
